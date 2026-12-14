@@ -4,7 +4,7 @@ Reads cv_style.css and cv_script.js verbatim; all dynamic content comes from CSV
 """
 import base64, json, mimetypes, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from utils import load_all_data, get_profile, parse_semicolon, clean_url, newest_first, TAXONOMY, CAT_LABELS
+from utils import load_all_data, get_profile, parse_semicolon, clean_url, newest_first, press_by_n, TAXONOMY, CAT_LABELS
 
 ROOT   = pathlib.Path(__file__).parent.parent
 ASSETS = pathlib.Path(__file__).parent / "static_assets"
@@ -1020,6 +1020,11 @@ def _flagship(data, pubs_by_n) -> str:
             url = str(r.get(key, "")).strip()
             if url:
                 links.append(f'<a class="fl-link" href="{_e(url)}" target="_blank" rel="noopener noreferrer">{label}</a>')
+        stories = press_by_n(data).get(str(r.get("paper", "")).strip(), [])
+        press_html = (
+            f'<div class="fl-press"><span class="fl-press-k">in the news</span>{_press_links_html(stories, "fl-press-link")}</div>'
+            if stories else ""
+        )
         status = str(r.get("status", "")).strip()
         cards.append(f"""    <article class="fl-card">
       <div class="fl-figure">{figure}</div>
@@ -1029,6 +1034,7 @@ def _flagship(data, pubs_by_n) -> str:
         <p class="fl-tagline">{_e(str(r.get("tagline", "")).strip())}</p>
         <dl class="fl-rows">{"".join(rows)}</dl>
         {f'<div class="fl-links">{"".join(links)}</div>' if links else ''}
+        {press_html}
       </div>
     </article>""")
     if not cards:
@@ -1049,7 +1055,14 @@ _PUB_TYPE_LABELS = {
 PUBS_INITIAL_SHOW = 25  # keep in sync with SHOW in cv_script.js
 
 
-def _pub_items_html(pubs_df) -> str:
+def _press_links_html(items, cls="pub-press-link") -> str:
+    return "".join(
+        f'<a class="{cls}" href="{_e(url)}" target="_blank" rel="noopener noreferrer">{_e(outlet)} ↗</a>'
+        for outlet, url in items
+    )
+
+
+def _pub_items_html(pubs_df, press=None) -> str:
     """Every publication as plain HTML, newest first.
 
     The list is in the page source so search engines, AI crawlers and visitors
@@ -1077,21 +1090,26 @@ def _pub_items_html(pubs_df) -> str:
         )
         authors = re.sub(r"(Shahriarirad R\*?)", r"<b>\1</b>", _e(str(r.get("authors", "")).strip()))
         hidden = " pub-hidden" if idx >= PUBS_INITIAL_SHOW else ""
+        stories = (press or {}).get(str(r.get("n", "")).strip(), [])
+        press_html = (
+            f'<div class="pub-actions"><span class="pub-press"><span class="pub-press-k">in the news</span>'
+            f'{_press_links_html(stories)}</span></div>' if stories else ""
+        )
         items.append(
             f'<div class="pub-item{hidden}">'
             f'<div class="pub-year-col">{_e(ym)}{badge}{star}</div>'
             f'<div><div class="pub-title">{title_html}</div>'
             f'<div class="pub-authors">{authors}</div>'
-            f'<div class="pub-journal"><em>{_e(str(r.get("journal", "")).strip())}</em></div></div>'
+            f'<div class="pub-journal"><em>{_e(str(r.get("journal", "")).strip())}</em></div>{press_html}</div>'
             f'</div>'
         )
     return "\n".join(items)
 
 
-def _publications_section(pubs_df) -> str:
+def _publications_section(pubs_df, press=None) -> str:
     total = len(pubs_df)
     shown = min(total, PUBS_INITIAL_SHOW)
-    pub_items = _pub_items_html(pubs_df)
+    pub_items = _pub_items_html(pubs_df, press)
     type_dropdown = _dropdown_html(
         "pub-type-btn", "pub-type-panel", "All Types",
         ["Original Articles", "Reviews & Meta-analyses", "Case Reports", "Letters / Editorials"],
@@ -1679,7 +1697,7 @@ def _category_labels_js() -> str:
     return "const categoryLabels = " + json.dumps(payload, ensure_ascii=False, sort_keys=True) + ";"
 
 
-def _pubs_js(pubs_df, citations_df=None) -> str:
+def _pubs_js(pubs_df, citations_df=None, press=None) -> str:
     """Generate const publications=[...] from the CSV."""
     # Optional per-paper citation counts (data/citations.csv, refreshed weekly).
     cites = {}
@@ -1708,6 +1726,8 @@ def _pubs_js(pubs_df, citations_df=None) -> str:
         })
         if cites.get(n_raw):
             entries[-1]["cites"] = cites[n_raw]
+        if (press or {}).get(n_raw):
+            entries[-1]["press"] = [{"o": o, "u": u} for o, u in press[n_raw]]
     return "const publications = " + json.dumps(entries, ensure_ascii=False, separators=(",", ":")) + ";"
 
 
@@ -1764,7 +1784,7 @@ def main():
                     data["skills_computing"], data["skills_interpersonal"],
                     data.get("skills_research", None), aff_df),
         _leadership(data["leadership"]),
-        _publications_section(data["publications"]),
+        _publications_section(data["publications"], press_by_n(data)),
         _awards(data["awards"]),
         _grants(data.get("grants")),
         _patents(data["patents"]),
@@ -1777,7 +1797,7 @@ def main():
         _footer(profile),
         '\n<script>',
         _category_labels_js(),
-        _pubs_js(data["publications"], data.get("citations")),
+        _pubs_js(data["publications"], data.get("citations"), press_by_n(data)),
         _repos_js(data["open_source"]),
         js,
         "</script>",

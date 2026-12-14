@@ -348,6 +348,25 @@ def _grants(doc, data):
                     [("period", "Period"), ("title", "Title"), ("funder", "Funder"), ("role", "Role")], [0.9, 3.2, 2.0, 1.1])
 
 
+def _media(doc, data):
+    """Media coverage of papers (data/press.csv); skipped when there is none."""
+    from utils import press_by_n
+    press = press_by_n(data)
+    if not press:
+        return
+    pubs = {str(r.get("n", "")).strip(): r for _, r in data["publications"].iterrows()}
+    rows = []
+    for n, stories in press.items():
+        pub = pubs.get(n)
+        if pub is None:
+            continue
+        when = " ".join(x for x in (str(pub.get("month", "")).strip(), str(pub.get("year", "")).strip()) if x)
+        rows.append([when, _clean(f'{pub.get("title", "")} ({pub.get("journal", "")})'), "; ".join(o for o, _ in stories)])
+    if rows:
+        _section_heading(doc, "Media Coverage")
+        _table(doc, rows, headers=["Date", "Publication", "Coverage"], widths=[0.9, 4.0, 2.3])
+
+
 def _invited_talks(doc, data):
     _optional_table(doc, "Invited Talks", data, "invited_talks",
                     [("date", "Date"), ("title", "Title"), ("host", "Host"), ("location", "Location")], [0.9, 3.2, 1.9, 1.2])
@@ -542,6 +561,7 @@ def main():
     _awards(doc, data)
     _grants(doc, data)
     _invited_talks(doc, data)
+    _media(doc, data)
     _leadership(doc, data)
     _skills(doc, data)
     _patents(doc, data)

@@ -212,6 +212,19 @@ def write_stable_pdf(document, out, source_html: str) -> None:
         document.write_pdf(out, pdf_identifier=identifier)
 
 
+def press_by_n(data: dict) -> dict:
+    """News coverage from data/press.csv, as {publication number: [(outlet, url), ...]}."""
+    out = {}
+    df = data.get("press")
+    if df is None or not len(df):
+        return out
+    for _, r in df.iterrows():
+        n, outlet, url = (str(r.get(k, "")).strip() for k in ("n", "outlet", "url"))
+        if n and outlet and url.lower().startswith(("http://", "https://")):
+            out.setdefault(n, []).append((outlet, clean_url(url)))
+    return out
+
+
 def html_escape(text: str) -> str:
     """Escape HTML special characters in text."""
     return (

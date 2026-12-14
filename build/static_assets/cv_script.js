@@ -168,6 +168,15 @@ function escapeHtml(value){
   }[ch]));
 }
 
+// News coverage of a paper (data/press.csv) as small outlet links.
+function pubPressHtml(p){
+  const links = (p.press || []).map(x => {
+    const href = safeUrl(x.u);
+    return href ? `<a class="pub-press-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.o)} ↗</a>` : '';
+  }).join('');
+  return links ? `<span class="pub-press"><span class="pub-press-k">in the news</span>${links}</span>` : '';
+}
+
 function safeUrl(value){
   const url = String(value || '').trim();
   return /^https?:\/\//i.test(url) ? url : '';
@@ -427,6 +436,7 @@ function renderPubs(){
         <div class="pub-actions">
           <button type="button" class="pub-act pub-cite" data-n="${p.n}" aria-expanded="false">cite</button>
           ${p.cites ? `<span class="pub-cites" title="Citations on Google Scholar">cited ${p.cites}</span>` : ''}
+          ${pubPressHtml(p)}
           <button type="button" class="pub-act pub-expand" aria-expanded="false">details <span aria-hidden="true">↓</span></button>
         </div>
       </div>

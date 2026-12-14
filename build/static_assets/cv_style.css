@@ -741,7 +741,7 @@ html:not(.js) #pub-more{display:none}
 @media(max-width:640px){.pub-years-hint{display:none}.pub-years-bars{height:92px}.yr-n{font-size:.62rem}}
 
 /* ── Publication row actions ── */
-.pub-actions{display:flex;gap:.9rem;margin-top:.4rem}
+.pub-actions{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin-top:.4rem}
 .pub-act{background:none;border:0;padding:.15rem 0;min-height:24px;font-family:var(--mono);font-size:.69rem;color:var(--gold);cursor:pointer}
 .pub-act:hover{color:var(--text)}
 .pub-act:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -799,3 +799,14 @@ html:not(.js) #pub-more{display:none}
 .invited-talks{margin:0 0 2.5rem}
 .subsection-title{font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin:0 0 1rem}
 .subsection-count{color:var(--gold);margin-left:.4rem}
+
+/* News coverage: small outlet links on a publication row and its project card */
+.pub-press{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.pub-press-k,.fl-press-k{font-family:var(--mono);font-size:.69rem;color:var(--text-muted);margin-right:.1rem}
+.pub-press-link{font-family:var(--mono);font-size:.69rem;line-height:1;color:var(--gold);text-decoration:none;border:1px solid var(--mist);padding:.3rem .45rem;min-height:24px;display:inline-flex;align-items:center}
+.pub-press-link:hover,.pub-press-link:focus-visible{border-color:var(--gold);color:var(--text)}
+.fl-press{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.6rem}
+.fl-press-k{color:var(--silver)}
+.fl-press-link{font:500 .69rem/1 var(--mono);color:var(--ink-text);text-decoration:none;border:1px dashed var(--line-dark);padding:.35rem .5rem;min-height:26px;display:inline-flex;align-items:center}
+.fl-press-link:hover,.fl-press-link:focus-visible{border-color:var(--gold-light);color:var(--gold-light)}
+@media(max-width:640px){.pub-press-link{min-height:32px}}

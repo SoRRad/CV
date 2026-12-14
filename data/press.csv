@@ -1,0 +1,5 @@
+# COLUMN GUIDE: n=publication number from publications.csv, outlet=news outlet name shown on the button, url=link to the story. One row per story; stories show as small "in the news" buttons on that publication and on any project card that cites it, and are listed under Media Coverage in the CV.
+n,outlet,url
+201,Medscape,https://www.medscape.com/viewarticle/beyond-bmi-new-index-sorts-weight-loss-response-surgery-2026a1001bpq
+201,Newsy Today,https://www.newsy-today.com/mayo-clinic-researchers-develop-staging-index-to-predict-bariatric-surgery-success/
+201,Mayo Clinic News Network,https://newsnetwork.mayoclinic.org/discussion/mayo-clinic-develops-obesity-staging-system-to-assess-disease-severity-beyond-bmi/

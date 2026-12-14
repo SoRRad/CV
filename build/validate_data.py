@@ -24,6 +24,7 @@ REQUIRED_COLS = {
     "patents": ["date", "title", "issuer", "number"],
     "grants": ["period", "title", "funder", "role"],
     "invited_talks": ["date", "title", "host"],
+    "press": ["n", "outlet", "url"],
     "editorial": ["role", "journal", "period"],
     "references": ["name", "role", "inst"],
     "leadership": ["period", "title", "org", "desc"],
@@ -548,6 +549,19 @@ def _require_row(rows, predicate, label, errors):
 RESUME_SECTIONS = {"tagline", "education", "experience", "project", "publication", "skill", "tool"}
 
 
+def _validate_press(rows_by_stem, errors):
+    """Each news story must point at an existing publication and an https link."""
+    pub_ns = {str(r.get("n", "")).strip() for r in rows_by_stem.get("publications", [])}
+    for i, r in enumerate(rows_by_stem.get("press", []), start=1):
+        n, outlet, url = (str(r.get(k, "")).strip() for k in ("n", "outlet", "url"))
+        if n not in pub_ns:
+            errors.append(f"press.csv: story {i} ({outlet or url}) points at publication {n!r}, which does not exist")
+        if not url.startswith("https://"):
+            errors.append(f"press.csv: story {i} ({outlet}) url must start with https://")
+        if not outlet:
+            errors.append(f"press.csv: story {i} is missing the outlet name")
+
+
 def _validate_resume(rows_by_stem, errors):
     """Cross-check data/resume.csv against the CSVs it references.
 
@@ -796,6 +810,7 @@ def validate_all():
         summaries.append((stem, len(rows)))
 
     _validate_requested_cv_content(rows_by_stem, errors)
+    _validate_press(rows_by_stem, errors)
     _validate_resume(rows_by_stem, errors)
     _validate_research_themes(rows_by_stem, errors)
     _validate_skill_tiers(rows_by_stem, errors)
