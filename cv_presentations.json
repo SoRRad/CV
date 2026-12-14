@@ -702,5 +702,29 @@
     ],
     "featured": "",
     "presenter": ""
+  },
+  {
+    "date": "2027",
+    "month": "",
+    "year": "2027",
+    "type": "poster",
+    "title": "Dynamic Machine Learning Forecasting of Individual Weight Trajectories After Bariatric Surgery",
+    "venue": "Society of American Gastrointestinal and Endoscopic Surgeons (SAGES) 2027 Annual Meeting",
+    "conference": "SAGES 2027 Annual Meeting",
+    "location": "United States",
+    "cat": [
+      "bariatric",
+      "machine_learning"
+    ],
+    "keywords": [
+      "Bariatric surgery",
+      "Metabolic surgery",
+      "Machine learning",
+      "Weight loss",
+      "Weight trajectory",
+      "Forecasting"
+    ],
+    "featured": "",
+    "presenter": ""
   }
 ]
