@@ -207,6 +207,25 @@ def _grants(data) -> str:
     return f"<h2>Grants and Funding</h2>{items}" if items else ""
 
 
+def _media(data) -> str:
+    """Media coverage, grouped by paper (data/press.csv)."""
+    from utils import press_by_n
+    press = press_by_n(data)
+    pubs = {str(r.get("n", "")).strip(): r for r in _rows(data.get("publications"))}
+    items = []
+    for n, stories in press.items():
+        pub = pubs.get(n)
+        if pub is None:
+            continue
+        outlets = " · ".join(f'<a href="{_e(u)}">{_e(o)}</a>' for o, u in stories)
+        when = " ".join(x for x in (str(pub.get("month", "")).strip(), str(pub.get("year", "")).strip()) if x)
+        items.append(
+            f'<div class="entry"><div class="when">{_e(when)}</div><div class="what"><b>{_e(pub.get("title", ""))}</b>'
+            f'<div class="org">{_e(pub.get("journal", ""))}</div><div class="desc">Covered by {outlets}</div></div></div>'
+        )
+    return f"<h2>Media Coverage</h2>{''.join(items)}" if items else ""
+
+
 def _invited_talks(data) -> str:
     items = "".join(
         _entry(r.get("date", ""), r.get("title", ""),
@@ -341,7 +360,7 @@ def build_html(data) -> str:
     name = profile.get("name", "Reza Shahriarirad, M.D.")
     body = "".join([
         _header(profile), _summary(profile), _metrics(profile, pubs), _experience(data), _education(data),
-        _mayo(profile), _awards(data), _grants(data), _invited_talks(data), _patents(data), _leadership(data), _editorial(data, profile),
+        _mayo(profile), _awards(data), _grants(data), _invited_talks(data), _media(data), _patents(data), _leadership(data), _editorial(data, profile),
         _skills(data, profile), _references(data), _publications(pubs), _journals(data), _presentations(data),
     ])
     return (
